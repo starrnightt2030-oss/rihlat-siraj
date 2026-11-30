@@ -16,6 +16,7 @@ jobs:
       - name: Check shortcuts
         shell: pwsh
         run: |
+          Get-ChildItem ([Environment]::GetFolderPath('Desktop')) | ForEach-Object { Write-Output "desktop: $($_.Name)" }
           $ws = New-Object -ComObject WScript.Shell
           $name = 'رحلة سراج'
           foreach ($p in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {

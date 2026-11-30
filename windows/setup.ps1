@@ -27,10 +27,15 @@ $flags = "--app=$url --start-fullscreen --user-data-dir=`"$prof`" --autoplay-pol
 $ws = New-Object -ComObject WScript.Shell
 $places = @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))
 foreach ($p in $places) {
-  $s = $ws.CreateShortcut((Join-Path $p "$name.lnk"))
-  $s.TargetPath = $exe; $s.Arguments = $flags; $s.WorkingDirectory = $dir; $s.Description = $name
+  # WScript.Shell مابيحفظش اختصار باسم عربي، فبنحفظه باسم إنجليزي وبعدين نغيّر الاسم
+  $tmp = Join-Path $p 'RihlatSiraj-tmp.lnk'
+  $s = $ws.CreateShortcut($tmp)
+  $s.TargetPath = $exe; $s.Arguments = $flags; $s.WorkingDirectory = $dir; $s.Description = 'Rihlat Siraj'
   if (Test-Path $ico) { $s.IconLocation = $ico }
   $s.Save()
+  $final = Join-Path $p "$name.lnk"
+  if (Test-Path -LiteralPath $final) { Remove-Item -LiteralPath $final -Force }
+  if (Test-Path $tmp) { Move-Item -LiteralPath $tmp -Destination $final -Force }
 }
 if ($env:CI) { Write-Output "OK $exe"; exit 0 } # اختبار GitHub Actions: من غير رسايل ولا فتح البرنامج
 Add-Type -AssemblyName PresentationFramework
