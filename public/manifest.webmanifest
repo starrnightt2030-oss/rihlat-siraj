@@ -1,0 +1,18 @@
+{
+  "name": "رحلة سراج",
+  "short_name": "رحلة سراج",
+  "description": "رحلة الطفل المسلم مع سراج: القرآن والقاعدة النورانية والحكايات والأناشيد والألعاب",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?board=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#BFEAFF",
+  "theme_color": "#8EDBFF",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

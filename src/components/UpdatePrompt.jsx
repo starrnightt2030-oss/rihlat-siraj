@@ -11,6 +11,7 @@ const SKIP = 'siraj-upd-skip'; // «بعدين» بتأجّل لحد الفتح�
 const mb = (b) => (!b ? '' : b < 1048576 ? ar(Math.max(1, Math.round(b / 1024))) + ' كيلو' : ar(b < 10485760 ? Math.round(b / 104857.6) / 10 : Math.round(b / 1048576)) + ' ميجا');
 
 export default function UpdatePrompt() {
+  if (!NATIVE) return null; // نسخة الويب/الشاشة الكبيرة بتاخد آخر نسخة لوحدها من الموقع، مفيش APK تتحمّل
   const [info, setInfo] = useState(null);
   const [st, setSt] = useState('ask'); // ask | down | ready | fail
   const [pct, setPct] = useState(0);

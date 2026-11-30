@@ -117,3 +117,21 @@ h1, h2, h3, p { margin: 0; }
 }
 @keyframes introShine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -50% 0; } }
 .reduce-motion .intro-title { animation: none; }
+
+/* ===== وضع الشاشة الكبيرة (الشاشات التفاعلية — ويندوز) — src/lib/board.js ===== */
+html.board .app { max-width: 1560px; }
+html.board .tabbar { left: 50%; right: auto; width: min(900px, calc(100% - 24px)); transform: translateX(-50%); }
+/* القوائم: بتتوزّع على عرض الشاشة (عمودين ← ٤ تقريبًا، و٣ ← ٦–٨) والألعاب اللي ليها أعمدة خاصة مش بتتأثر */
+html.board .screen div[style*="grid-template-columns: repeat(2, minmax(0px, 1fr))"],
+html.board .screen div[style*="grid-template-columns: repeat(2, minmax(0, 1fr))"] { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important; }
+html.board .screen div[style*="grid-template-columns: repeat(3, minmax(0px, 1fr))"],
+html.board .screen div[style*="grid-template-columns: repeat(3, minmax(0, 1fr))"] { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; }
+/* الإجابات والتمارين تفضل في النص ومش ممطوطة على عرض الشاشة كله */
+html.board .screen .board-narrow { max-width: 900px; margin-inline: auto; width: 100%; }
+html.board, html.board body { cursor: default; }
+html.board body { touch-action: manipulation; }
+.board-fs { position: fixed; z-index: 60; top: 50%; left: 6px; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 14px; border: 0; background: rgba(255,255,255,.85); box-shadow: 0 4px 12px rgba(34,48,106,.18); display: grid; place-items: center; cursor: pointer; font-size: 20px; color: var(--ink); opacity: .55; transition: opacity .2s; }
+.board-fs:hover, .board-fs:focus-visible { opacity: 1; }
+/* رسومات الدرس والحكاية: الشاشة الكبيرة عرضية، فالرسمة تفضل في النص بحجم يخلي الكلام والزراير تحتها باينين من غير تمرير */
+html.board .screen img[style*="aspect-ratio: 1.35"] { width: min(100%, 600px) !important; margin-inline: auto !important; }
+html.board .screen [style*="aspect-ratio: 1.2"] { width: min(100%, 640px) !important; margin-inline: auto !important; }

@@ -1,0 +1,29 @@
+name: Test Windows setup
+# بيجرّب ملف تثبيت ويندوز على جهاز ويندوز حقيقي: بيتأكد إن الاختصار اتعمل بالمتصفح والرابط الصح
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows/**', 'public/windows/**', 'scripts/build-windows.mjs', '.github/workflows/windows-setup.yml']
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run setup (.cmd)
+        shell: cmd
+        run: call public\windows\Rihlat-Siraj-Setup.cmd
+      - name: Check shortcuts
+        shell: pwsh
+        run: |
+          $ws = New-Object -ComObject WScript.Shell
+          $name = 'رحلة سراج'
+          foreach ($p in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {
+            $f = Join-Path $p "$name.lnk"
+            if (-not (Test-Path $f)) { throw "missing $f" }
+            $s = $ws.CreateShortcut($f)
+            Write-Output "$f`n  -> $($s.TargetPath)`n  args: $($s.Arguments)`n  icon: $($s.IconLocation)"
+            if ($s.Arguments -notmatch 'board=1') { throw 'bad args' }
+            if (-not (Test-Path $s.TargetPath)) { throw 'browser missing' }
+          }
+          if (-not (Test-Path "$env:LOCALAPPDATA\RihlatSiraj\siraj.ico")) { Write-Output '::warning::icon not downloaded (site not deployed yet?)' }

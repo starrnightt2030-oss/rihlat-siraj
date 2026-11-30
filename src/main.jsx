@@ -10,6 +10,8 @@ import App from './App';
 import { back } from './lib/nav';
 import { startAwake } from './lib/awake';
 import { appReady } from './lib/update';
+import { startBoard } from './lib/board';
+startBoard();
 startAwake();
 appReady();
 createRoot(document.getElementById('root')).render(<App />);

@@ -24,6 +24,7 @@ import Exam from './screens/Exam';
 import People from './screens/People';
 import { TabBar } from './components/ui';
 import UpdatePrompt from './components/UpdatePrompt';
+import BoardButton from './components/BoardButton';
 import { TurnBadge } from './components/Reciter';
 import { BadgeWatcher } from './components/Badges';
 import { syncReminders } from './lib/remind';
@@ -58,6 +59,7 @@ export default function App() {
         </AnimatePresence>
         {tabs && !arg && <TabBar cur={name} go={go} />}
         <UpdatePrompt />
+        <BoardButton />
         <TurnBadge />
         <BadgeWatcher />
       </div>
