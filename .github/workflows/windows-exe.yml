@@ -1,0 +1,47 @@
+name: Build Windows app (.exe)
+# بيبني برنامج ويندوز (RihlatSiraj.exe) ويجرّبه على ويندوز حقيقي، وبعدين يرفعه على GitHub في إصدار ثابت اسمه windows:
+# https://github.com/starrnightt2030-oss/rihlat-siraj/releases/download/windows/RihlatSiraj.exe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows/**', 'public/siraj.ico', '.github/workflows/windows-exe.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        shell: pwsh
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /codepage:65001 /optimize+ /out:RihlatSiraj.exe /win32icon:public\siraj.ico /r:System.Windows.Forms.dll windows\Launcher.cs
+          if (-not (Test-Path RihlatSiraj.exe)) { throw 'compile failed' }
+          (Get-Item RihlatSiraj.exe).Length
+      - name: Test on Windows
+        shell: pwsh
+        run: |
+          $p = Start-Process .\RihlatSiraj.exe -ArgumentList '--check' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "exit $($p.ExitCode)" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\RihlatSiraj\RihlatSiraj.exe")) { throw 'not installed' }
+          foreach ($d in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {
+            $f = Join-Path $d 'رحلة سراج.lnk'
+            if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
+            $t = Join-Path $env:TEMP 'check.lnk'; Copy-Item -LiteralPath $f -Destination $t -Force
+            $s = (New-Object -ComObject WScript.Shell).CreateShortcut($t)
+            Write-Output "$f -> $($s.TargetPath) | icon $($s.IconLocation)"
+            if ($s.TargetPath -notlike '*RihlatSiraj.exe') { throw 'bad target' }
+          }
+      - name: Publish (release "windows")
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view windows 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create windows RihlatSiraj.exe --title 'رحلة سراج — ويندوز (الشاشات التفاعلية)' --notes 'حمّل RihlatSiraj.exe وشغّله: بيفتح رحلة سراج ملء الشاشة ويعمل اختصار على سطح المكتب. محتاج Google Chrome أو Microsoft Edge وإنترنت.' --latest=false
+          } else {
+            gh release upload windows RihlatSiraj.exe --clobber
+          }
