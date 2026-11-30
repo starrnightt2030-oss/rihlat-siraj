@@ -22,7 +22,8 @@ jobs:
           foreach ($p in @([Environment]::GetFolderPath('Desktop'), (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))) {
             $f = Join-Path $p "$name.lnk"
             if (-not (Test-Path $f)) { throw "missing $f" }
-            $s = $ws.CreateShortcut($f)
+            $t = Join-Path $env:TEMP 'check.lnk'; Copy-Item -LiteralPath $f -Destination $t -Force  # WScript مابيقراش اسم عربي
+            $s = $ws.CreateShortcut($t)
             Write-Output "$f`n  -> $($s.TargetPath)`n  args: $($s.Arguments)`n  icon: $($s.IconLocation)"
             if ($s.Arguments -notmatch 'board=1') { throw 'bad args' }
             if (-not (Test-Path $s.TargetPath)) { throw 'browser missing' }
