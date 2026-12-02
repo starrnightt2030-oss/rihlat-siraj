@@ -8,6 +8,7 @@ import { useStore } from '../store';
 import { ALL_CARDS } from '../data/units';
 import { A, ar } from '../lib/asset';
 import { VERSION } from '../lib/update';
+import { parentGate } from '../lib/parentGate';
 
 function ReciterRow() {
   const [o, setO] = useState(false);
@@ -33,6 +34,7 @@ function WeekReport({ s }) {
   ];
   const share = async () => {
     const txt = `تقرير ${s.profile?.name || 'الطفل'} في رحلة سراج 🌟\n` + rows.map((r) => `${r[0]} ${r[1]}: ${r[2]}`).join('\n');
+    if (!parentGate()) return;
     try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); alert('اتنسخ التقرير'); } } catch (e) {}
   };
   return (

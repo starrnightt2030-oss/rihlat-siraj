@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Capacitor } from '@capacitor/core';
 import { A } from '../lib/asset';
 import { sfx } from '../lib/sound';
+import { parentGate } from '../lib/parentGate';
 
 const W = 1080, H = 1350;
 const ARD = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -90,6 +91,7 @@ export default function Certificate({ c, onClose }) {
   const b64 = () => url.split(',')[1];
   const share = async () => {
     sfx.tap?.();
+    if (!parentGate()) return;
     try {
       if (Capacitor.isNativePlatform()) {
         const { Filesystem, Directory } = await import('@capacitor/filesystem');
