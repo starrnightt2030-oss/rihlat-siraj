@@ -62,6 +62,8 @@ export async function checkForUpdate() {
   const live = hasUpdate ? await liveInfo(r) : null;
   // APK جديد بس لو التحديث محتاج تغيير في الأندرويد ونسخة الـ APK نفسها أحدث
   const needApk = hasUpdate && !live;
+  // نسخة جوجل بلاي (المتصفح الداخلي فيه علامة PlayStore بتتحط وقت بناء نسخة المتجر، وبتفضل حتى بعد التحديث السريع): تحديث الـ APK بييجي من المتجر نفسه (سياسة بلاي بتمنع التطبيق يحدّث نفسه)، والتحديث السريع بس هو اللي من هنا
+  if (needApk && /\bPlayStore\b/.test(navigator.userAgent)) return { current: VERSION, ...r, notes: [], hasUpdate: false, mode: 'apk', live: null };
   return { current: VERSION, ...r, notes: newNotes(r), hasUpdate: hasUpdate && (live || cmp(r.apk || r.latest, VERSION) > 0), mode: live ? 'live' : 'apk', live, size: live ? live.bytes : r.size, latest: needApk ? (r.apk || r.latest) : r.latest };
 }
 
